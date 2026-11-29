@@ -7,9 +7,12 @@ the requested tickers.
 
 # Building:
 In a terminal:
-<cmake -b build> (configure)
-<cmake --build build> (build)
-
+'''
+cmake -B build # configure
+cmake --build build # build
+'''
 To run the example file:
-<./build/example> (Linux/Mac)
-<./build/example.exe> (Windows)
+'''
+./build/example # Linux/Mac
+./build/example.exe # Windows
+'''

@@ -7,16 +7,6 @@ cmake_install.cmake
 Makefile
 compile_commands.json
 
-# Compiled objects and libraries
-*.o
-*.obj
-*.a
-*.lib
-*.so
-*.so.*
-*.dylib
-*.dll
-*.exe
 
 # IDE / editor
 .vscode/

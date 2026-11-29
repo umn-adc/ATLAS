@@ -26,7 +26,7 @@ add_library(data_fetch_lib STATIC start_data_fetch.cpp)
 # Exposes current directory as a public header search path, 
 # so the corresponding header file is found automatically.
 target_include_directories(data_fetch_lib PUBLIC $(CMAKE_CURRENT_SOURCE_DIR))
-target_link_libraries(data_fetch_lib PRIVATE cpr::cpr nlohmann_json::nhlomann_json)
+target_link_libraries(data_fetch_lib PRIVATE cpr::cpr nlohmann_json::nlohmann_json)
 
 # Add example executable
 
