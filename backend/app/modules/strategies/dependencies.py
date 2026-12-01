@@ -8,6 +8,9 @@ from app.database.base import get_db
 from app.modules.strategies.repository import StrategyRepository
 from app.modules.strategies.service import StrategyService
 
+# Placeholder until authentication exists
+_PLACEHOLDER_USER_ID = UUID("00000000-0000-0000-0000-000000000001")
+
 def get_strategies_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> StrategyRepository:

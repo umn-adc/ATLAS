@@ -5,14 +5,27 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.modules.strategies.dependencies import get_strategies_service, get_current_user_id
-from app.modules.strategies.schemas import StrategyCreate, Strategy, StrategyUpdate, StrategyVersionCreate, StrategyVersion
+from app.modules.strategies.dependencies import get_current_user_id, get_strategies_service
+from app.modules.strategies.schemas import (
+    Strategy,
+    StrategyCreate,
+    StrategyUpdate,
+    StrategyVersion,
+    StrategyVersionCreate,
+)
 from app.modules.strategies.service import StrategyService
+from app.schemas import ErrorResponse
 
 router = APIRouter()
 
+# Documents the errors in the OpenAPI spec so the frontend's generated types include them
+_STRATEGY_ERRORS = {
+    status.HTTP_403_FORBIDDEN: {"model": ErrorResponse, "description": "User doesn't own this strategy"},
+    status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Strategy not found"},
+}
+
 @router.post(
-    "/strategies",
+    "/",
     response_model=Strategy,
     status_code=status.HTTP_201_CREATED,
 )
@@ -24,7 +37,7 @@ async def create_strategy(
     return await service.create_strategy(user_id, data)
 
 @router.get(
-    "/strategies",
+    "/",
     response_model=list[Strategy],
     status_code=status.HTTP_200_OK,
 )
@@ -32,12 +45,13 @@ async def list_user_strategies(
     user_id: Annotated[UUID, Depends(get_current_user_id)],
     service: Annotated[StrategyService, Depends(get_strategies_service)],
 ):
-    return service.list_user_strategies(user_id)
+    return await service.list_user_strategies(user_id)
 
 @router.get(
-    "/strategies{id}",
+    "/{strategy_id}",
     response_model=Strategy,
     status_code=status.HTTP_200_OK,
+    responses=_STRATEGY_ERRORS,
 )
 async def get_strategy(
     strategy_id: UUID,
@@ -47,9 +61,10 @@ async def get_strategy(
     return await service.get_strategy(strategy_id, user_id)
 
 @router.patch(
-    "/strategies{id}",
+    "/{strategy_id}",
     response_model=Strategy,
-    status_code=status.HTTP_202_ACCEPTED,
+    status_code=status.HTTP_200_OK,
+    responses=_STRATEGY_ERRORS,
 )
 async def update_strategy(
     strategy_id: UUID,
@@ -60,9 +75,10 @@ async def update_strategy(
     return await service.update_strategy(strategy_id, user_id, data)
 
 @router.delete(
-    "/strategies{id}",
+    "/{strategy_id}",
     response_model=Strategy,
-    status_code=status.HTTP_202_ACCEPTED,
+    status_code=status.HTTP_200_OK,
+    responses=_STRATEGY_ERRORS,
 )
 async def archive_strategy(
     strategy_id: UUID,
@@ -72,9 +88,10 @@ async def archive_strategy(
     return await service.archive_strategy(strategy_id, user_id)
 
 @router.post(
-    "/strategies/{id}/versions",
+    "/{strategy_id}/versions",
     response_model=StrategyVersion,
     status_code=status.HTTP_201_CREATED,
+    responses=_STRATEGY_ERRORS,
 )
 async def create_version(
     strategy_id: UUID,
@@ -85,9 +102,10 @@ async def create_version(
     return await service.create_version(strategy_id, user_id, data)
 
 @router.get(
-    "/strategies/{id}/versions",
-    response_model=StrategyVersion,
+    "/{strategy_id}/versions",
+    response_model=list[StrategyVersion],
     status_code=status.HTTP_200_OK,
+    responses=_STRATEGY_ERRORS,
 )
 async def list_versions(
     strategy_id: UUID,

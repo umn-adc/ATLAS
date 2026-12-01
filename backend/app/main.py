@@ -1,10 +1,17 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.routing import APIRoute
 
 from app.database.base import init_db
 from app.modules.strategies.router import router as strategy_router
 from app.modules.views.router import router as views_router
+
+
+def _operation_id(route: APIRoute) -> str:
+    # Name OpenAPI operations after the endpoint function (e.g. "list_user_strategies")
+    # instead of FastAPI's default "list_user_strategies_api_strategies__get"
+    return route.name
 
 
 # Use lifespan function to run code at app startup and shutdown
@@ -22,6 +29,7 @@ def create_app() -> FastAPI:
         description="Backend API for the ATLAS trading platform.",
         version="0.1.0",
         lifespan=lifespan,
+        generate_unique_id_function=_operation_id,
     )
 
     app.include_router(
