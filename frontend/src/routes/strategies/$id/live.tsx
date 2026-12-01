@@ -9,6 +9,16 @@ import { ErrorState } from '../../../components/ui/error-state'
 import { Skeleton } from '../../../components/ui/skeleton'
 import { DEFAULT_TIME_RANGE, TIME_RANGES, type StrategyAction, type TimeRange } from '@/lib/strategy-live'
 import { fetchStrategyLiveResults, sendStrategyAction } from '@/lib/strategy-live-api'
+import { toast } from '@/lib/toast'
+
+/** The toast shown after each control button works */
+const ACTION_DONE: Record<StrategyAction, (name: string) => string> = {
+    start: (name) => `${name} started`,
+    resume: (name) => `${name} resumed`,
+    pause: (name) => `${name} paused`,
+    flatten: (name) => `${name} flattened: all positions closed`,
+    stop: (name) => `${name} stopped`,
+}
 
 /**
  * Strategy Live Results: how one deployed strategy is doing right now.
@@ -51,8 +61,20 @@ function StrategyLivePage() {
         },
     })
 
+    const strategyName = data?.strategy.name ?? 'Strategy'
+
     const action = useMutation({
         mutationFn: (next: StrategyAction) => sendStrategyAction(id, next),
+        onSuccess: (_result, next) => {
+            // Same id per strategy, so clicking quickly replaces the toast instead of stacking them
+            toast.success(ACTION_DONE[next](strategyName), { id: `strategy-action-${id}` })
+        },
+        onError: (error, next) => {
+            toast.error(`Couldn't ${next} ${strategyName}`, {
+                id: `strategy-action-${id}`,
+                message: error instanceof Error ? error.message : 'Check the connection and try again.',
+            })
+        },
         onSettled: () => queryClient.invalidateQueries({ queryKey: ['strategy-live', id] }),
     })
 
@@ -94,12 +116,6 @@ function StrategyLivePage() {
                 busy={action.isPending}
                 onAction={(next) => action.mutate(next)}
             />
-
-            {action.isError && (
-                <p role="alert" className="text-sm/[13px] text-loss-foreground">
-                    Couldn't {action.variables} the strategy. Check the connection and try again.
-                </p>
-            )}
 
             <PerformanceOverview performance={performance} asOf={strategy.updatedAt} />
 
