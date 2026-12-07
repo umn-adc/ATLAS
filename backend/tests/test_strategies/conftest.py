@@ -7,6 +7,8 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.database.models_base import Base
+from app.modules.strategies.repository import StrategyRepository, StrategyVersionRepository
+from app.modules.strategies.schemas import StrategyCreate, StrategyVersionCreate
 from app.modules.strategies.service import StrategyService
 from app.modules.users.models import User  # noqa: F401  registers the "users" table
 
@@ -26,59 +28,46 @@ async def db_session():
 
 
 # === Service Fixtures (for service tests) ===
-# TODO: Replace with real service once repository is implemented
 
 
 @pytest.fixture
-def service():
-    """Return a StrategyService instance."""
-    return StrategyService()
+def service(db_session):
+    """Return a StrategyService backed by the in-memory database."""
+    return StrategyService(StrategyRepository(db_session), StrategyVersionRepository(db_session))
 
 
-@pytest.fixture
-def service_with_data(service):
+@pytest_asyncio.fixture
+async def service_with_data(service):
     """Return service with one strategy created.
 
     Returns: (service, owner_id, strategy_id)
-
-    TODO: Wire up real repository when implemented.
     """
-    # This fixture will work once create_strategy is implemented
-    # For now, tests will fail with NotImplementedError - that's expected
     owner_id = uuid4()
-    from app.modules.strategies.schemas import StrategyCreate
-
-    strategy = service.create_strategy(owner_id, StrategyCreate(name="Test Strategy"))
+    strategy = await service.create_strategy(owner_id, StrategyCreate(name="Test Strategy"))
     return service, owner_id, strategy.id
 
 
-@pytest.fixture
-def service_with_archived(service):
+@pytest_asyncio.fixture
+async def service_with_archived(service):
     """Return service with one active and one archived strategy.
 
     Returns: (service, owner_id)
-
-    TODO: Wire up real repository when implemented.
     """
     owner_id = uuid4()
-    from app.modules.strategies.schemas import StrategyCreate
-
-    service.create_strategy(owner_id, StrategyCreate(name="Active"))
-    strategy = service.create_strategy(owner_id, StrategyCreate(name="To Archive"))
-    service.archive_strategy(strategy.id, owner_id)
+    await service.create_strategy(owner_id, StrategyCreate(name="Active"))
+    strategy = await service.create_strategy(owner_id, StrategyCreate(name="To Archive"))
+    await service.archive_strategy(strategy.id, owner_id)
     return service, owner_id
 
 
-@pytest.fixture
-def service_with_version(service_with_data):
+@pytest_asyncio.fixture
+async def service_with_version(service_with_data):
     """Return service with a strategy that has one version.
 
     Returns: (service, owner_id, strategy_id)
     """
     service, owner_id, strategy_id = service_with_data
-    from app.modules.strategies.schemas import StrategyVersionCreate
-
-    service.create_version(
+    await service.create_version(
         strategy_id,
         owner_id,
         StrategyVersionCreate(

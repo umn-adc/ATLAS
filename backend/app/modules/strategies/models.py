@@ -7,6 +7,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.models_base import Base
 
+# owner_id references users.id, so the users table must be registered on the same metadata
+from app.modules.users.models import User  # noqa: F401
+
 
 class Strategy(Base):
     __tablename__ = "strategies"

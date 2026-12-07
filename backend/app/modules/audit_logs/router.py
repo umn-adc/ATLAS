@@ -1,9 +1,7 @@
 """Logs router"""
 
-from datetime import datetime
 from typing import Annotated
 from uuid import UUID
-
 
 from fastapi import APIRouter, Depends, status
 
@@ -11,9 +9,8 @@ from app.modules.audit_logs.dependencies import get_audit_log_service, get_curre
 from app.modules.audit_logs.schemas import AuditEvent, AuditEventCreate, WarningLevel
 from app.modules.audit_logs.service import AuditService
 
-router = APIRouter(
-     prefix="/api/audit-logs"
- )
+router = APIRouter(prefix="/api/audit-logs")
+
 
 @router.post(
     "",
@@ -25,7 +22,7 @@ async def create_logs(
     service: Annotated[AuditService, Depends(get_audit_log_service)],
     data: AuditEventCreate,
     warning: WarningLevel = WarningLevel.NONE,
-    details: dict | None = None
+    details: dict | None = None,
 ):
     return await service.log_action(user_id, data, details, warning)
 
@@ -51,8 +48,8 @@ async def get_log_by_id(
 async def get_logs_by_actor(
     user_id: Annotated[UUID, Depends(get_current_user_id)],
     actor_id: UUID,
-    service: Annotated[AuditService, Depends(get_audit_log_service)]
-    #before_datetime: datetime | None = None
+    service: Annotated[AuditService, Depends(get_audit_log_service)],
+    # before_datetime: datetime | None = None
 ):
     return await service.get_logs_by_actor(actor_id=actor_id)
 
@@ -66,7 +63,7 @@ async def get_target_resource_logs(
     user_id: Annotated[UUID, Depends(get_current_user_id)],
     target_id: UUID,
     service: Annotated[AuditService, Depends(get_audit_log_service)],
-    #before_datetime: datetime | None = None
+    # before_datetime: datetime | None = None
 ):
     return await service.get_logs_by_target(target_id=target_id)
 
@@ -79,8 +76,8 @@ async def get_target_resource_logs(
 async def get_logs_by_warning(
     user_id: Annotated[UUID, Depends(get_current_user_id)],
     warning_level: WarningLevel,
-    service: Annotated[AuditService, Depends(get_audit_log_service)]
-    #before_datetime: datetime | None = None
+    service: Annotated[AuditService, Depends(get_audit_log_service)],
+    # before_datetime: datetime | None = None
 ):
     return await service.get_logs_by_warning(warning_level=warning_level)
 
@@ -93,7 +90,7 @@ async def get_logs_by_warning(
 async def get_logs_by_action(
     user_id: Annotated[UUID, Depends(get_current_user_id)],
     action: str,
-    service: Annotated[AuditService, Depends(get_audit_log_service)]
-    #before_datetime: datetime | None = None
+    service: Annotated[AuditService, Depends(get_audit_log_service)],
+    # before_datetime: datetime | None = None
 ):
     return await service.get_logs_by_action(action=action)

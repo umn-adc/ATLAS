@@ -2,9 +2,9 @@
 
 from uuid import UUID
 
-from app.modules.users.repository import UserRepository
 from app.modules.users.models import User
-from app.modules.users.schemas import UserCreate, UserUpdate, UserPasswordUpdate
+from app.modules.users.repository import UserRepository
+from app.modules.users.schemas import UserCreate, UserPasswordUpdate, UserUpdate
 
 
 class UserService:
@@ -94,7 +94,7 @@ class UserService:
             Call repository list_all with the include_inactive flag.
             Return the result directly.
         """
-        return self.repository.list_all(include_inactive)
+        return await self.repository.list_all(include_inactive)
 
     async def update_user(self, user_id: UUID, data: UserUpdate) -> User:
         """
@@ -160,11 +160,10 @@ class UserService:
             Fetch user from repository by ID, raise if not found.
             Call repository delete method.
         """
-        user = repository.get_by_id(user_id)
-        if (user != None):
-            await self.repository.delete_user(user)
-        else:
+        user = await self.repository.get_by_id(user_id)
+        if user is None:
             raise ValueError("User does not exist")
+        await self.repository.delete(user)
 
     async def deactivate_user(self, user_id: UUID) -> User:
         """

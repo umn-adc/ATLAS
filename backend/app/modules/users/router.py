@@ -3,10 +3,10 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.modules.users.dependencies import get_users_service
-from app.modules.users.schemas import UserCreate, User, UserUpdate, UserPasswordUpdate
+from app.modules.users.schemas import User, UserCreate, UserPasswordUpdate, UserUpdate
 from app.modules.users.service import UserService
 
 router = APIRouter()

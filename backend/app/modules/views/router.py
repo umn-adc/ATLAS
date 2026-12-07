@@ -1,6 +1,6 @@
 """Views router for dashboard layout management."""
 
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
@@ -13,7 +13,7 @@ from app.schemas import ErrorResponse
 router = APIRouter()
 
 # Documents the errors in the OpenAPI spec so the frontend's generated types include them
-_VIEW_ERRORS = {
+_VIEW_ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_403_FORBIDDEN: {
         "model": ErrorResponse,
         "description": "User doesn't own this view",

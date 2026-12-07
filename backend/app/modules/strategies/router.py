@@ -1,6 +1,6 @@
 """Strategies router for trading strategy management."""
 
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
@@ -19,10 +19,14 @@ from app.schemas import ErrorResponse
 router = APIRouter()
 
 # Documents the errors in the OpenAPI spec so the frontend's generated types include them
-_STRATEGY_ERRORS = {
-    status.HTTP_403_FORBIDDEN: {"model": ErrorResponse, "description": "User doesn't own this strategy"},
+_STRATEGY_ERRORS: dict[int | str, dict[str, Any]] = {
+    status.HTTP_403_FORBIDDEN: {
+        "model": ErrorResponse,
+        "description": "User doesn't own this strategy",
+    },
     status.HTTP_404_NOT_FOUND: {"model": ErrorResponse, "description": "Strategy not found"},
 }
+
 
 @router.post(
     "/",
@@ -36,6 +40,7 @@ async def create_strategy(
 ):
     return await service.create_strategy(user_id, data)
 
+
 @router.get(
     "/",
     response_model=list[Strategy],
@@ -46,6 +51,7 @@ async def list_user_strategies(
     service: Annotated[StrategyService, Depends(get_strategies_service)],
 ):
     return await service.list_user_strategies(user_id)
+
 
 @router.get(
     "/{strategy_id}",
@@ -59,6 +65,7 @@ async def get_strategy(
     service: Annotated[StrategyService, Depends(get_strategies_service)],
 ):
     return await service.get_strategy(strategy_id, user_id)
+
 
 @router.patch(
     "/{strategy_id}",
@@ -74,6 +81,7 @@ async def update_strategy(
 ):
     return await service.update_strategy(strategy_id, user_id, data)
 
+
 @router.delete(
     "/{strategy_id}",
     response_model=Strategy,
@@ -86,6 +94,7 @@ async def archive_strategy(
     service: Annotated[StrategyService, Depends(get_strategies_service)],
 ):
     return await service.archive_strategy(strategy_id, user_id)
+
 
 @router.post(
     "/{strategy_id}/versions",
@@ -101,6 +110,7 @@ async def create_version(
 ):
     return await service.create_version(strategy_id, user_id, data)
 
+
 @router.get(
     "/{strategy_id}/versions",
     response_model=list[StrategyVersion],
@@ -113,8 +123,3 @@ async def list_versions(
     service: Annotated[StrategyService, Depends(get_strategies_service)],
 ):
     return await service.list_versions(strategy_id, user_id)
-
-
-
-
-

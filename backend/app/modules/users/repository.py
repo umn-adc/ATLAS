@@ -2,6 +2,7 @@
 
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.users.models import User
@@ -86,11 +87,11 @@ class UserRepository:
             If include_inactive is False, add a where clause for is_active=True.
             Execute and return all results as a list.
         """
-        filter = select(User)
-        if (include_inactive == False):
-            filter = filter.where(User.is_active == True)
-        users = self.session.scalars(filter).all()
-        return users
+        stmt = select(User)
+        if not include_inactive:
+            stmt = stmt.where(User.is_active.is_(True))
+        result = await self.session.scalars(stmt)
+        return list(result.all())
 
     async def update(self, user: User) -> User:
         """
