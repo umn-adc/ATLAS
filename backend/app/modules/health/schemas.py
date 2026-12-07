@@ -1,10 +1,12 @@
-from enum import StrEnum, auto
+from enum import StrEnum
 
 from pydantic import BaseModel
+
 
 class Database_Status(StrEnum):
     OK = "ok"
     UNREACHABLE = "unreachable"
+
 
 class HealthResponse(BaseModel):
     version: str
