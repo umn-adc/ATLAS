@@ -2,8 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel, Field, field_validator
 
 class StrategyCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
@@ -36,11 +35,16 @@ class StrategyVersionCreate(BaseModel):
     entrypoint: str = Field(min_length=1)
     artifact_path: str = Field(min_length=1)
     parameters: dict[str, Any] = Field(default_factory=dict)
+    version: str = Field(
+        pattern=r"^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$",
+        max_length=8,
+    )
 
 
 class StrategyVersion(BaseModel):
     id: UUID
     strategy_id: UUID
+    version: str
     commit_hash: str
     entrypoint: str
     artifact_path: str
