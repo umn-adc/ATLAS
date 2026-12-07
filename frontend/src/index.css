@@ -47,6 +47,16 @@
   --radius-lg: 8px;
 }
 
+/* Countdown bar on toasts (src/components/ui/toaster.tsx). When it finishes, the toast closes */
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 /* Uppercase micro label: "LIVE DEPLOYMENTS", "NAV", table headers */
 @utility label {
   font-size: var(--text-2xs);
