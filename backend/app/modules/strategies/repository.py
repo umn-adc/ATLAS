@@ -1,10 +1,10 @@
 from uuid import UUID
-from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.strategies.models import Strategy, StrategyVersion
+
 
 class StrategyRepository:
     """Database operations for strategies."""
@@ -27,16 +27,18 @@ class StrategyRepository:
 
     async def get_by_id(self, strategy_id: UUID) -> Strategy | None:
         """Return a strategy by ID, or None if not found."""
-        
+
         return await self.session.get(Strategy, strategy_id)
 
     async def list_by_owner(self, owner_id: UUID, include_archived: bool = False) -> list[Strategy]:
         """Return all strategies for an owner, optionally including archived, unordered."""
-        stmt = select(Strategy).where(Strategy.owner_id == owner_id) # get all strategies by owner id
-        
-        if not include_archived: # check if archived strategies should be excluded
+        stmt = select(Strategy).where(
+            Strategy.owner_id == owner_id
+        )  # get all strategies by owner id
+
+        if not include_archived:  # check if archived strategies should be excluded
             stmt = stmt.where(Strategy.archived_at.is_(None))
-        
+
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
@@ -47,6 +49,9 @@ class StrategyRepository:
         await self.session.refresh(strategy)
         return strategy
 
+    async def commit(self) -> None:
+        """Commit the current transaction (shared by both repositories on this session)."""
+        await self.session.commit()
 
 
 class StrategyVersionRepository:

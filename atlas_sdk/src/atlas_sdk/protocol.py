@@ -7,7 +7,7 @@ import msgspec
 
 from atlas_sdk.brokers.models import Fill, Instrument, OrderState
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 MAX_FRAME = 16 * 1024 * 1024  # 16 MB
 _HEADER = struct.Struct(">I")  # big-endian unsigned 4-byte int
 
@@ -61,6 +61,16 @@ class Filled(Msg):
     fill: Fill
 
 
+class Account(Msg):
+    ts: datetime  # when the snapshot was computed
+    equity: Decimal  # cash + marked value of open positions
+    cash: Decimal
+    realized_pnl: Decimal
+    unrealized_pnl: Decimal
+    peak_equity: Decimal  # high-water mark, kept by atlasdaemon across restarts
+    drawdown: Decimal  # (equity - peak_equity) / peak_equity, always <= 0
+
+
 class Stop(Msg):
     """Shut down gracefully. Strategy should send State, then exit."""
 
@@ -93,7 +103,7 @@ class State(Msg):
     state: dict  # handed back in Start.state on restart
 
 
-DaemonMsg = Start | Bar | SubmitAck | Error | OrderUpdate | Filled | Stop
+DaemonMsg = Start | Bar | SubmitAck | Error | OrderUpdate | Filled | Account | Stop
 StrategyMsg = Ready | Submit | Replace | Cancel | State
 
 _encoder = msgspec.msgpack.Encoder()

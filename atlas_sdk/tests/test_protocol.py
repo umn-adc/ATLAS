@@ -9,6 +9,7 @@ from atlas_sdk.brokers.models import Fill, Instrument, OrderState
 from atlas_sdk.protocol import (
     _HEADER,
     MAX_FRAME,
+    Account,
     Bar,
     Filled,
     OrderUpdate,
@@ -47,6 +48,18 @@ def reader_with(data: bytes) -> asyncio.StreamReader:
         ),
         (OrderUpdate("c1", OrderState("filled", Decimal(5), PX, TS), RAW), daemon_decoder),
         (Filled(Fill("c1", "t1", Decimal(5), PX, Decimal("0.01"), "USD", TS)), daemon_decoder),
+        (
+            Account(
+                TS,
+                Decimal(9700),
+                Decimal(4000),
+                Decimal(-300),
+                Decimal(0),
+                Decimal(10000),
+                Decimal("-0.03"),
+            ),
+            daemon_decoder,
+        ),
         (Stop(), daemon_decoder),
         (Submit(1, RAW), strategy_decoder),
     ],

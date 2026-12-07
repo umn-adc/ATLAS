@@ -1,11 +1,11 @@
 from uuid import UUID
-from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit_logs.models import AuditEvent
 from app.modules.audit_logs.schemas import Outcome
+
 
 class AuditRepository:
     """Database operations for audit logs."""
@@ -23,7 +23,7 @@ class AuditRepository:
         target_id: UUID | None = None,
         target_type: str | None = None,
         details: dict | None = None,
-        warning_level: int = 0
+        warning_level: int = 0,
     ) -> AuditEvent:
         """Insert a new audit event and return it."""
         event = AuditEvent(
@@ -48,7 +48,7 @@ class AuditRepository:
 
     async def get_by_id(self, id: UUID) -> AuditEvent | None:
         """Return an audit event by ID, or None if not found."""
-            
+
         return await self.session.get(AuditEvent, id)
 
     async def list_by_action(self, action: str) -> list[AuditEvent]:

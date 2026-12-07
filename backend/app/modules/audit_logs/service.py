@@ -1,38 +1,31 @@
-from datetime import datetime, timezone
 from uuid import UUID
 
-from app.modules.audit_logs.schemas import (
-    AuditEventCreate,
-    WarningLevel
-)
+from app.modules.audit_logs.errors import LogsNotFoundError
 from app.modules.audit_logs.models import AuditEvent as AuditEventModel
-
 from app.modules.audit_logs.repository import AuditRepository
-from backend.app.modules.audit_logs.errors import LogsNotFoundError
+from app.modules.audit_logs.schemas import AuditEventCreate, WarningLevel
 
 
 class AuditService:
-
-
     def __init__(self, repository: AuditRepository):
-            self.repository = repository
+        self.repository = repository
 
-    async def log_action(self, user_id, data: AuditEventCreate, details: dict | None = None, warning_level: int | WarningLevel = 0,) -> AuditEventModel:
+    async def log_action(
+        self,
+        user_id: UUID,
+        data: AuditEventCreate,
+        details: dict | None = None,
+        warning_level: int | WarningLevel = 0,
+    ) -> AuditEventModel:
         """Records a new audit event and commits the transaction."""
-        #No use for user_id or timestamp?
-
-        target_id = data.target.id if data.target else None
-        target_type = data.target.type if data.target else None
-
-        timestamp = datetime.now(timezone.utc)
-
+        # The requesting user is the actor; timestamp is set by the model default
         event = await self.repository.create(
             action=data.action,
-            actor_id=data.actor.id,
-            actor_type=data.actor.type,
+            actor_id=user_id,
+            actor_type="user",
             outcome=data.outcome,
-            target_id=target_id,
-            target_type=target_type,
+            target_id=data.target,
+            target_type=data.target_type,
             details=details,
             warning_level=int(warning_level),
         )
@@ -66,4 +59,3 @@ class AuditService:
     async def get_logs_by_warning(self, warning_level: int) -> list[AuditEventModel]:
         """Fetch all audit logs matching or exceeding a warning level."""
         return await self.repository.list_by_warning(warning_level)
-

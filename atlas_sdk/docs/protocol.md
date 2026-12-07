@@ -28,13 +28,17 @@ A `Bar` is sent through a pipe as:
 There are two types of messages to be sent through the pipe from _message bus <---> strategy process_
 
 ```python
-DaemonMsg = Start | Bar | SubmitAck | Error | OrderUpdate | Filled | Stop  # daemon -> strategy
+DaemonMsg = Start | Bar | SubmitAck | Error | OrderUpdate | Filled | Account | Stop  # daemon -> strategy
 StrategyMsg = Ready | Submit | Replace | Cancel | State                    # strategy -> daemon
 ```
 
 The strategy process runs outside the daemon and it submits orders back to the message bus.
 The message bus will then send the order to the risk gate then the order manager and so on.
 The important consideration is that strategies only talk to the **Message Bus**.
+
+`Account` is a snapshot of the deployment's equity, cash, PnL and drawdown. The daemon computes it
+so the high-water mark (`peak_equity`) survives restarts and matches what the dashboard and Risk Gate see.
+Only the latest snapshot matters; an older one can be replaced in the queue rather than delivered.
 
 ## Message Framing
 

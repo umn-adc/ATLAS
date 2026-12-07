@@ -23,3 +23,23 @@ class ArtifactExistsError(HTTPException):
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Artifact already exists for strategy {strategy_id} version {version_id}",
         )
+
+
+class StrategyNotFoundError(HTTPException):
+    """Raised when a strategy does not exist."""
+
+    def __init__(self, strategy_id: UUID):
+        super().__init__(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Strategy {strategy_id} not found",
+        )
+
+
+class StrategyOwnershipError(HTTPException):
+    """Raised when the user doesn't own the strategy."""
+
+    def __init__(self, strategy_id: UUID):
+        super().__init__(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"User doesn't own strategy {strategy_id}",
+        )

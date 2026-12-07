@@ -14,7 +14,6 @@ def _d1_d2(
     spot: float, strike: float, time_to_expiry: float, risk_free_rate: float, volatility: float
 ) -> tuple[float, float]:
     vol_sqrt_t = volatility * math.sqrt(time_to_expiry)
-    drift = risk_free_rate + 0.5 * (volatility**2) * time_to_expiry
 
     d1 = (
         math.log(spot / strike) + ((risk_free_rate + 0.5 * (volatility**2)) * time_to_expiry)

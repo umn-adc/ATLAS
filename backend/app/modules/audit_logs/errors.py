@@ -24,6 +24,7 @@ class AuditAccessDeniedError(HTTPException):
             detail=f"User '{user_id}' does not have permission to access resource '{resource_id}'.",
         )
 
+
 # class *ErrorName*(HTTPException):
 #     """*Error Discription*"""
 
