@@ -1,13 +1,14 @@
 import pytest
-
 from fastapi.testclient import TestClient
 
-from app.main import create_app
 from app.database.base import get_db
+from app.main import create_app
+
 
 @pytest.fixture
 def app():
     return create_app()
+
 
 @pytest.fixture
 def client(app):
@@ -16,8 +17,9 @@ def client(app):
 
     app.dependency_overrides.clear()
 
+
 def test_health_database_ok(app, client):
-    class FakeDB: 
+    class FakeDB:
         async def execute(self, statement):
             assert str(statement) == "SELECT 1"
 
@@ -30,6 +32,7 @@ def test_health_database_ok(app, client):
         "version": app.version,
         "database_status": "ok",
     }
+
 
 def test_health_database_unreachable(app, client):
     class FakeDB:
