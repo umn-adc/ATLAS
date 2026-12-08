@@ -95,3 +95,8 @@ class StrategyVersion(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+    version: Mapped[str] = mapped_column(
+        String(8),
+        nullable=False,
+    )
