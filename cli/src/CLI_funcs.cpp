@@ -3,6 +3,7 @@
 #include "toml.hpp"
 #include <iostream>
 #include <fstream>
+#include <stdio.h>
 
 using namespace toml;
 
@@ -82,7 +83,6 @@ namespace subcommands {
     // the function acts differently depending on whether the OS is Windows-based or POSIX compliant (Linux/Mac)
     #if defined(__unix__) || defined(__unix) || defined(unix) || defined(__APPLE__)
     
-        #include <stdio.h>
         #include <sys/stat.h>
         #include <sys/types.h>
         #include <unistd.h>
@@ -133,14 +133,14 @@ namespace subcommands {
             // close(STDOUT_FILENO);
             // close(STDERR_FILENO);
         }
+        
     #elif _WIN32
         
         #include <windows.h>
-        #include <stdio.h>
         #include <tchar.h>
 
         // uses CreateProcess() for Windows systems
-        void daemonize(LPCWSTR exe) {   /* exe is the path to the executable to be used
+        void daemonize(const char* exe) {   /* exe is the path to the executable to be used
                                         NOTE: include "" around the filepath
 
             The following is slightly modified code from Microsoft's page linked below:
@@ -156,7 +156,7 @@ namespace subcommands {
             si.cb = sizeof(si);
             ZeroMemory(&pi, sizeof(pi));
 
-            if (!CreateProcess(exe, NULL, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
+            if (!CreateProcessA(encoded_exe, NULL, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
                 printf("CreateProcess failed (%d). \n", GetLastError());
                 return;
             }

@@ -5,5 +5,5 @@ namespace subcommands {
     void CLI_setup(CLI::App& atlas);
     int initialize();
     int configure();
-    void daemonize();
+    void daemonize(const char* exe);
 }
