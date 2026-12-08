@@ -16,7 +16,10 @@ Same ideas as the daemon's message bus (atlasdaemon/docs/message_bus.md):
 
 import asyncio
 from collections import defaultdict, deque
+from datetime import datetime, timezone
 from typing import Any
+
+from app.modules.streams.schemas import DataMessage
 
 DEFAULT_MAX_QUEUE = 256
 DEFAULT_MAX_TOPICS_PER_CONNECTION = 64
@@ -181,8 +184,25 @@ class StreamRouter:
             and turn it into a dict with .model_dump(mode="json"). Build it once, not per conn.
             push_data() it onto each subscriber's Connection.
         """
-        # TODO: waiting on schemas.py DataMessage implementation
+
+        if topic in self._seq:
+            self._seq[topic] += 1
+        else:
+            self._seq[topic] = 0
+        
+        msg = DataMessage()
+        msg.topic = topic
+        msg.seq = self._seq[topic]
+        msg.ts = datetime.now(timezone.utc)
+        msg.payload = payload
+
+        conn_count = 0
+        for conn in self._subscribers[topic]:
+            conn.push_data(msg)
+            conn_count += 1
+
+        return conn_count
+        
         # TODO (later): cache the last message per topic and send it on subscribe (snapshot)
-        raise NotImplementedError
 
         
