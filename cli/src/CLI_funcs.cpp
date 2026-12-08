@@ -99,7 +99,6 @@ namespace subcommands {
                 perror("Spawn failed.");
                 exit(-1);
             }
-            exit(0);
 
             // DOUBLE FORK SYSTEM CURRENTLY NOT FUNCTIONAL WITH MODERN IMPLEMENTATION
 
@@ -146,7 +145,7 @@ namespace subcommands {
             The following is slightly modified code from Microsoft's page linked below:
             https://learn.microsoft.com/en-us/windows/win32/procthread/creating-processes 
             
-            Researching the thread method in case it fits out needs better.
+            Researching the thread method in case it fits our needs better.
             */
 
             STARTUPINFO si;
@@ -161,8 +160,8 @@ namespace subcommands {
                 return;
             }
 
-            CloseHandle(pi.hProcess);
-            CloseHandle(pi.hThread);
+            // CloseHandle(pi.hProcess);
+            // CloseHandle(pi.hThread);
         }
         
     #endif
