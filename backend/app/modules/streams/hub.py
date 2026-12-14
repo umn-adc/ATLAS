@@ -52,8 +52,8 @@ class Connection:
         Implementation:
             Append to self._control and set self._ready.
         """
-        #Ignore for now
-        raise NotImplementedError
+        self._data.append(message)
+        self._ready.set()
 
     def push_data(self, message: dict[str, Any]) -> None:
         """
